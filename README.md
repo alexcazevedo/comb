@@ -15,12 +15,12 @@ with six skills and a hard interaction budget per mode.
 
 The RC adds a read-only companion for coordinating existing tickets across Claude Code and Codex. It is useful when several tickets depend on the same canonical specification. The coordinator runs it before dispatch. Original skills, agent profiles, templates and host commands are unchanged.
 
-From the **consumer repository** with Python 3.10+ and PyYAML 6.0.3, run the following commands. The Python script also includes inline metadata for `uv run` in a suitable environment.
+From the **consumer repository** with Python 3.10+ and PyYAML 6.0.3, run the following commands (`COMB` = plugin root, e.g. `~/.claude/plugins/cache/comb-marketplace/comb/<version>`, or `${CLAUDE_PLUGIN_ROOT}` in Claude Code). The Python script also includes inline metadata for `uv run` in a suitable environment.
 
 ```sh
-python3 /path/to/comb/scripts/comb_sdd.py check
-python3 /path/to/comb/scripts/comb_sdd.py ready --gate G0 --slots 2
-python3 /path/to/comb/scripts/comb_sdd.py packet 05
+python3 "$COMB"/scripts/comb_sdd.py check
+python3 "$COMB"/scripts/comb_sdd.py ready --gate G0 --slots 2
+python3 "$COMB"/scripts/comb_sdd.py packet 05
 ```
 
 Use `--root /path/to/project` **before** the subcommand to target a different project. `check` exits 0 for a valid set and 2 for invalid input. `ready` emits eligible ticket IDs and routing tiers. Slots already marked `doing` count toward the supplied limit across gates. No output means there is no free eligible ticket. A human or an external coordinator owns gate approval and claims. Run one writer per board. `packet` prints the ticket followed by its referenced sections and SHA-256 fingerprints. Its default UTF-8 byte budget is 32768; oversized packets exit 2 with no partial stdout. Use `--max-bytes N` for `check` or `packet` to set a local limit. The coordinator can give the packet to an implementer along with its short PRODUCT and owned files. Invocation is opt-in on each host.

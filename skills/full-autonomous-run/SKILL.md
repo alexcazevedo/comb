@@ -7,17 +7,21 @@ description: Run an explicitly authorized SDD backlog unattended, with frontier 
 
 Invocation: /comb:full-autonomous-run (Codex: $comb:full-autonomous-run). Use an existing PRODUCT.md, specs, STATE.md and ticket graph. Read the operator's launch policy first. Preserve the project's rigor mode. This command has its own unattended coordinator. Do not chain into grill, auto, or an interactive run.
 
+## Script location
+
+The helper scripts live in the plugin, not in the consumer repo. Before any call, set `COMB` to the plugin root: the skill's base directory (shown as "Base directory for this skill") two levels up, i.e. `<base>/../..`. In Claude Code `${CLAUDE_PLUGIN_ROOT}` is the same path. Verify `$COMB/scripts/comb_sdd.py` exists; if not, search `~/.claude/plugins` and `~/.codex` for `comb_sdd.py`. Never use a bare `scripts/` path: cwd is the consumer repo.
+
 ## Launch contract
 
 Require an explicit run scope, authorized milestones, deadline, total cost ceiling, per-call ceiling, maximum dispatch count, per-process timeout, exact allowed frontier model/profile, and permitted tools/browser origin. Use a single coordinator and sequential dispatch. Never infer authority for commercial launch, external communications, provider charges or changes to the host. Record missing inputs and exit partial without a prompt. A project milestone explicitly reserved to Alex is eligible for frontier review only when the operator has delegated that exact decision in the launch policy. A product approval scenario exercised inside the test simulator remains part of the acceptance test.
 
-Initialize scripts/comb_guard.py once with a unique state path in a coordinator-owned directory outside the editable checkout. Resume using the same ledger. Use a host-enforced deadline and budget for the coordinator itself and any provider activity outside a local process group. If the host cannot enforce the requested limits, end partial before paid dispatch. Subscriptions need an enforceable quota or nonbillable fixture; never translate unknown usage into zero dollars.
+Initialize $COMB/scripts/comb_guard.py once with a unique state path in a coordinator-owned directory outside the editable checkout. Resume using the same ledger. Use a host-enforced deadline and budget for the coordinator itself and any provider activity outside a local process group. If the host cannot enforce the requested limits, end partial before paid dispatch. Subscriptions need an enforceable quota or nonbillable fixture; never translate unknown usage into zero dollars.
 
 ## Operator-provisioned inputs
 
 After policy validation and ledger initialization, enter a bounded preflight for repository and credential availability. Use an absolute target checkout root with a committed HEAD. Use an operator-approved JSON file outside the target checkout mapping short labels to argv arrays for local, read-only, noninteractive authentication status commands. An empty object checks only the repo. Run the same credential profile the worker will use. Supply secret material through the host credential store. Keep secrets out of argv, probe labels, logs and project files. Probe exit zero means ready; use only commands whose exit status actually signals authentication. Probe processes must not launch background work.
 
-Invoke scripts/comb_wait.py through the guard, reserving zero for these local unbilled checks. Pass --repo, --probes and --seconds; --interval defaults to 15 seconds. Allow the outer guard a few seconds beyond the inner deadline, always within the remaining global time. Launch from the coordinator directory so the target checkout can appear later. Publish changed labels once. While waiting, do not dispatch reviewers or poll with a model. Exit 0 continues to dispatch. Exit 75 or guard timeout 124 records a partial report naming the outstanding prerequisites. On a later invocation reuse the ledger and remaining deadline; no automatic renewal. Wait only for inputs required by the selected work. Optional integrations can block their dependent tickets while independent tickets proceed.
+Invoke $COMB/scripts/comb_wait.py through the guard, reserving zero for these local unbilled checks. Pass --repo, --probes and --seconds; --interval defaults to 15 seconds. Allow the outer guard a few seconds beyond the inner deadline, always within the remaining global time. Launch from the coordinator directory so the target checkout can appear later. Publish changed labels once. While waiting, do not dispatch reviewers or poll with a model. Exit 0 continues to dispatch. Exit 75 or guard timeout 124 records a partial report naming the outstanding prerequisites. On a later invocation reuse the ledger and remaining deadline; no automatic renewal. Wait only for inputs required by the selected work. Optional integrations can block their dependent tickets while independent tickets proceed.
 
 ## Dispatch and evidence
 
@@ -31,6 +35,6 @@ Invoke scripts/comb_wait.py through the guard, reserving zero for these local un
 
 Use Python 3 on POSIX. The following numbers illustrate one authorized fixture run. Each invocation of run debits one slot and its full reservation before starting. Retries and review calls also consume slots. Timeout exits 124 and kills the local process group. For processes that detach, browser servers, remote jobs or host failure, require an isolated runtime with an external watchdog and cancellation. Use the remaining global deadline on every adapter. Do not create a replacement ledger to replenish limits.
 
-    python3 scripts/comb_guard.py /private/run.json init --cents 100 --seconds 600 --calls 12
-    python3 scripts/comb_guard.py /private/run.json run --reserve 0 --seconds 30 --label smoke -- python3 -m unittest
-    python3 scripts/comb_guard.py /private/run.json status
+    python3 $COMB/scripts/comb_guard.py /private/run.json init --cents 100 --seconds 600 --calls 12
+    python3 $COMB/scripts/comb_guard.py /private/run.json run --reserve 0 --seconds 30 --label smoke -- python3 -m unittest
+    python3 $COMB/scripts/comb_guard.py /private/run.json status
