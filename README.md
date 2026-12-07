@@ -11,6 +11,43 @@ comb replaces heavyweight single-gear pipelines (7–10 stages, 6–7 human
 gates, identical ceremony for a throwaway prototype and a production system)
 with six skills and a hard interaction budget per mode.
 
+## 0.4.1-rc.1 · optional SDD preflight
+
+The RC adds a read-only companion for coordinating existing tickets across Claude Code and Codex. It is useful when several tickets depend on the same canonical specification. The coordinator runs it before dispatch. Original skills, agent profiles, templates and host commands are unchanged.
+
+From the **consumer repository** with Python 3.10+ and PyYAML 6.0.3, run the following commands. The Python script also includes inline metadata for `uv run` in a suitable environment.
+
+```sh
+python3 /path/to/comb/scripts/comb_sdd.py check
+python3 /path/to/comb/scripts/comb_sdd.py ready --gate G0 --slots 2
+python3 /path/to/comb/scripts/comb_sdd.py packet 05
+```
+
+Use `--root /path/to/project` **before** the subcommand to target a different project. `check` exits 0 for a valid set and 2 for invalid input. `ready` emits eligible ticket IDs and routing tiers. Slots already marked `doing` count toward the supplied limit across gates. No output means there is no free eligible ticket. A human or an external coordinator owns gate approval and claims. Run one writer per board. `packet` prints the ticket followed by its referenced sections and SHA-256 fingerprints. Its default UTF-8 byte budget is 32768; oversized packets exit 2 with no partial stdout. Use `--max-bytes N` for `check` or `packet` to set a local limit. The coordinator can give the packet to an implementer along with its short PRODUCT and owned files. Invocation is opt-in on each host.
+
+Add this optional field to the consumer's `PRODUCT.md` YAML frontmatter.
+
+```yaml
+spec_files: [PRD.md, ARCHITECTURE.md, CORE_SPEC.md, IMPLEMENTATION_PLAN.md]
+```
+
+Add these fields to a standard `tickets/*.md` header when useful.
+
+```yaml
+gate: G0
+spec_refs: ["CORE_SPEC.md#S07", "PRD.md#P03"]
+```
+
+Use unique Markdown H2 headings like `## S07 Policy and approvals` for referenced sections. `files` means **writes**. Use literal repo-relative file or directory paths. Shared reads belong in `spec_refs` or the ticket context. Dependencies may order overlapping writes; independent tickets must have disjoint write sets including ancestor directories. Preserve IDs as strings (including leading zeros). Existing tickets without `spec_refs` work without `spec_files`. A missing gate is `default`. Older tickets mixing reads and writes in `files` may need their scope clarified before using this strict preflight.
+
+The script checks structure and calculates readiness. It does not execute ticket checks, claim worktrees, install hosts, dispatch subagents or enforce write isolation. Fingerprints identify the exact text of a section in a packet; compare the approved Git revision when checking drift. For plugins managed by Hive, retain a single coordinator for ticket state. Token cost and approval throughput require a paired trial. Byte counts do not estimate billed usage.
+
+Local verification from the plugin directory:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
 ## Pipeline
 
 ```
@@ -136,8 +173,7 @@ files.
 
 ## Cost routing
 
-The planner assigns a model per ticket; mixed routing cuts spend 40–60%
-versus running everything on the strongest model.
+The planner assigns a model per ticket; mixed routing is intended to reduce spend. Measure cost per accepted ticket on your own workload.
 
 | route | tickets | execution profile |
 |---|---|---|
@@ -193,3 +229,7 @@ templates/{PRODUCT,DESIGN,ticket,STATE,owner}.md
    interaction budget; exceeding it is a bug.
 5. Context is a budget — small stable files, rewrite-not-append state,
    subagent reports ≤200 words.
+
+### Full autonomous run (release candidate)
+
+Use `/comb:full-autonomous-run` with an approved SDD package and an explicit launch policy. On Codex use `$comb:full-autonomous-run`. The [mode contract](skills/full-autonomous-run/SKILL.md) specifies frontier decisions, independent UI review, budget reservations, deadlines, and partial completion. The local guard requires POSIX. Provider-side caps and remote cancellation depend on the selected host adapter.
