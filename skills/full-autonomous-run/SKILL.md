@@ -1,6 +1,6 @@
 ---
 name: full-autonomous-run
-description: Run an explicitly authorized SDD backlog unattended, with frontier decisions, evidence-based milestone review, bounded dispatch and a terminal report.
+description: "Run an explicitly authorized SDD backlog unattended, with frontier decisions, evidence-based milestone review, bounded dispatch and a terminal report. Without a complete launch policy, interactive sessions first answer the launch-policy interview; headless ones exit partial."
 ---
 
 # Full autonomous run
@@ -11,11 +11,28 @@ Invocation: /comb:full-autonomous-run (Codex: $comb:full-autonomous-run). Use an
 
 The helper scripts live in the plugin, not in the consumer repo. Before any call, set `COMB` to the plugin root: the skill's base directory (shown as "Base directory for this skill") two levels up, i.e. `<base>/../..`. In Claude Code `${CLAUDE_PLUGIN_ROOT}` is the same path. Verify `$COMB/scripts/comb_sdd.py` exists; if not, search `~/.claude/plugins` and `~/.codex` for `comb_sdd.py`. Never use a bare `scripts/` path: cwd is the consumer repo.
 
+## Launch policy
+
+Arguments: an optional policy path and `gate=<name>`. `<target>` is a named policy's `target`, else the absolute git root (`git rev-parse --show-toplevel`). Run dirs (policy, probes, ledger) live under `$COMB_RUNS_DIR`, else `~/.comb/runs`. Resolve in this order; the first match wins:
+
+1. Resume: the named policy's `<run_dir>/ledger.json` exists. Launch without ledger init: reuse that ledger as is, never refill it.
+2. `python3 $COMB/scripts/comb_sdd.py --root <target> check` fails: exit partial with a not-started report pointing to /comb:plan, and to /comb:design when PRODUCT.md `ui:` is not none. Skip this step only for a named policy whose target does not exist yet; preflight waits for it.
+3. `python3 $COMB/scripts/comb_policy.py check <policy>` exits 0 for the named policy: run `python3 $COMB/scripts/comb_policy.py approve <policy> --via named`, then launch.
+4. Otherwise (no policy named, or check exits 1 or 2):
+   - Interactive: follow `interview.md` in this skill's directory. It ends in a launch or a kept draft.
+   - Headless: record missing inputs and exit partial without a prompt. Not-started report; reason: the check output, or `no policy named` (all six sections missing); fix: `rerun /comb:full-autonomous-run interactively to answer the launch-policy interview, or name a complete policy`. Never run `draft` here.
+
+Headless means any of: Claude Code with no AskUserQuestion tool, neither listed nor deferred (true under `claude -p`); `codex exec`; `owner: agent` (PRODUCT.md or the prompt); unsure. No owner proxy answers the interview.
+
+Not-started report: write `<target>/REPORT.md` beginning `PARTIAL — not started`, then the reason and the fix. Create no run dir and no ledger.
+
+Launch: `check` exit 0 prints `ledger: <run_dir>/ledger.json`, `guard init: --cents … --seconds … --calls …`, `reserve: <tier>=<cents> …` and `timeout: paid=… local=…`. Init the ledger at the `ledger:` path with exactly the `guard init:` flags, preflight with the policy's `probes` and `preflight_wait_seconds`, then dispatch each guarded run with its tier's `--reserve` and the matching `--seconds`.
+
 ## Launch contract
 
-Require an explicit run scope, authorized milestones, deadline, total cost ceiling, per-call ceiling, maximum dispatch count, per-process timeout, exact allowed frontier model/profile, and permitted tools/browser origin. Use a single coordinator and sequential dispatch. Never infer authority for commercial launch, external communications, provider charges or changes to the host. Record missing inputs and exit partial without a prompt. A project milestone explicitly reserved to Alex is eligible for frontier review only when the operator has delegated that exact decision in the launch policy. A product approval scenario exercised inside the test simulator remains part of the acceptance test.
+Require an explicit run scope, authorized milestones, deadline, total cost ceiling, per-call ceiling, maximum dispatch count, per-process timeout, exact allowed frontier model/profile, and permitted tools/browser origin. Use a single coordinator and sequential dispatch. Never infer authority for commercial launch, external communications, provider charges or changes to the host. A project milestone explicitly reserved to Alex is eligible for frontier review only when the operator has delegated that exact decision in the launch policy. A product approval scenario exercised inside the test simulator remains part of the acceptance test.
 
-Initialize $COMB/scripts/comb_guard.py once with a unique state path in a coordinator-owned directory outside the editable checkout. Resume using the same ledger. Use a host-enforced deadline and budget for the coordinator itself and any provider activity outside a local process group. If the host cannot enforce the requested limits, end partial before paid dispatch. Subscriptions need an enforceable quota or nonbillable fixture; never translate unknown usage into zero dollars.
+Initialize $COMB/scripts/comb_guard.py once at `<run_dir>/ledger.json` with the flags from check's `guard init:` line; the run dir is coordinator-owned and outside the editable checkout. Resume using the same ledger. Use a host-enforced deadline and budget for the coordinator itself and any provider activity outside a local process group. If the host cannot enforce the requested limits, end partial before paid dispatch. Subscriptions need an enforceable quota or nonbillable fixture; never translate unknown usage into zero dollars.
 
 ## Operator-provisioned inputs
 
@@ -25,11 +42,11 @@ Invoke $COMB/scripts/comb_wait.py through the guard, reserving zero for these lo
 
 ## Dispatch and evidence
 
-1. Run comb_sdd.py check, then ready for the authorized gate. Freeze the baseline commit, acceptance criteria and test fixtures. Keep review evidence and ledger outside implementer write access. If an earlier call has an unresolved outcome, reconcile its worktree and external effects before reissuing it.
+1. Run comb_sdd.py check, then ready for the policy's `gate`; dispatch only the policy's `tickets`. Freeze the baseline commit, acceptance criteria and test fixtures. Keep review evidence and ledger outside implementer write access. If an earlier call has an unresolved outcome, reconcile its worktree and external effects before reissuing it.
 2. For each ready ticket use its dependency packet, implementer instructions and bounded checks. Use an isolated worktree. All local checks, browser drivers and CLI workers run through the guard. For each paid process the adapter MUST independently enforce a maximum request cost no larger than the amount reserved, including any children. A reservation is a conservative accounting bound, not provider metering. A zero reservation is for known local unbilled commands only. Host-native agents require equivalent enforceable cancellation and metering covering the whole call. Block that route if unavailable.
 3. ESCALATE on an in-scope technical choice dispatches a fresh read-only frontier reviewer with the authorized model. Supply competing options, pertinent spec excerpts, evidence, permissions and remaining limits. Require a decision, criterion IDs, evidence references, requested next action and rationale. Record actual model/profile. Allow one technical decision and one bounded fix/recheck per issue. An unknown model, absent evidence, repeated unchanged failure, permission expansion or exhausted ceiling blocks the ticket and its descendants. Continue independent eligible work.
 4. At each milestone, send acceptance criteria, probe results and the actual diff to an independent frontier reviewer. Code changes require applicable tests and a runtime probe. Visual changes additionally require a frontend reviewer to exercise the journey in an authorized isolated browser profile, record screenshots and check visible state, keyboard interaction and console errors. Prefer an available browser controller for exploratory inspection; use Playwright for repeatable assertions. Evidence includes URL, viewport, action, expected and observed state. Missing live evidence yields incomplete for a live criterion. No approval by voting or self-review. Run trusted checks against the candidate commit; reject changed acceptance criteria, missing artifacts or failing checks regardless of the model verdict.
-5. Merge accepted changes in dependency order, update tickets and STATE.md, and write REPORT.md. Include completed/blocked items, affected descendants, reviewer decisions, commit and evidence references, reservations versus measured cost, deadlines, and live versus simulated coverage. Complete only if every scoped criterion passes. When no work remains eligible, finish partial with a precise reason. Never wait for a human in this command.
+5. Merge accepted changes in dependency order, update tickets and STATE.md, and write REPORT.md. Include completed/blocked items, affected descendants, reviewer decisions, commit and evidence references, reservations versus measured cost, deadlines, and live versus simulated coverage. Complete only if every scoped criterion passes. When no work remains eligible, finish partial with a precise reason. After launch, never wait for a human.
 
 ## Local guard
 

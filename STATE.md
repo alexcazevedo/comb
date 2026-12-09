@@ -1,19 +1,21 @@
-# STATE — comb:auto owner-proxy (prototype)
+# STATE — launch-policy interview (mvp)
 
 ## Now
-- idle — all 6 tickets done, smoke green (2026-09-26)
+- done — tickets 07–12 green; final review approved 2026-12-09 (mvp approval 2 of 2)
 
 ## Next
-- none. Prototype finish: all checks green = done, approval budget spent at plan.
-- Not committed yet. To use /comb:auto: bump version, push, `claude plugin marketplace update comb-marketplace && claude plugin update comb`, restart — or `claude --plugin-dir ~/dev/comb`.
+- operator demo: interactive /comb:full-autonomous-run in a scratch repo (`COMB_RUNS_DIR` to keep ~/.comb/runs clean)
+- committed on branch feat/launch-policy-interview (not pushed); merge/push when ready, then marketplace update to use 0.4.2-rc.4
 
 ## Decisions
-- Execution: sequential in place.
-- Owner output contract: ANSWER / TAG AGREE|DIVERGE|ESCALATE / REASON; approval = APPROVE tagged AGREE, objections tagged DIVERGE.
-- Grill log table in PRODUCT.md is outside the body word cap.
-- YAML descriptions containing ": " must be double-quoted; `claude plugin validate` only checks marketplace.json.
-- Headless production runs end at each human gate; approval needs an interactive reply.
-- Smoke mechanics: no `timeout` on macOS, Bash call cap 10 min → nohup + perl alarm + poll.
+- execution: sequential (in place, no worktrees)
+- 07 comb_policy.py check/render/confirm/approve; 08 draft/save-defaults; --from keeps a source's unconfirmed sections unconfirmed (orchestrator-found fix).
+- 09 SKILL.md `## Launch policy` + interview.md; interview target aligned with SKILL.md `<target>` by orchestrator.
+- 10 plan gate offers "go unattended"; 11 smoke scripts (scripted ledger init; headless REPORT PARTIAL, no run dir); 12 README + 0.4.2-rc.4.
+- Headless signal = no AskUserQuestion tool (verified under claude -p 2026-12-09).
+- Nested `claude -p --plugin-dir ~/dev/comb` loads this working copy (verified 2026-12-09).
+- Smoke mechanics: no `timeout` on macOS, Bash call cap 10 min → nohup + perl alarm + poll; `--strict-mcp-config` skips MCP servers.
+- Old tickets 01–06 stay; legacy 02/03 collide in comb_sdd check (pre-existing).
 
 ## Blockers
 - none

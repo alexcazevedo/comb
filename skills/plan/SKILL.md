@@ -112,6 +112,12 @@ level and Direction lines — the look is approved here, with the plan. Then:
 
 Nothing runs before this approval.
 
+With a human owner the approval question also offers **go unattended**:
+approve, then invoke /comb:full-autonomous-run (Codex:
+$comb:full-autonomous-run) naming no policy; its launch-policy interview
+and launch question follow. Same question, no extra prompt. Never offered
+under `owner: agent`.
+
 Under `owner: agent`: prototype / mvp dispatch `comb:owner` once with
 PRODUCT.md + the ticket summary, asking "APPROVE or list blocking
 objections." Parse `ANSWER`/`TAG`: AGREE → proceed; DIVERGE → revise

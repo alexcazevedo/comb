@@ -217,7 +217,9 @@ skills/{grill,design,plan,run,status,auto}/SKILL.md   # the whole process, ≤60
 skills/design/{ui-lint,shot}.sh                # copied into a project's .comb/ by comb:design
 skills/design/references.md                    # the five reference galleries and how an agent reaches each
 agents/{implementer-{haiku,sonnet,opus},owner,reviewer}.md # Claude defs; Codex uses bodies inline
-templates/{PRODUCT,DESIGN,ticket,STATE,owner}.md
+skills/full-autonomous-run/{SKILL,interview}.md
+scripts/comb_{sdd,guard,wait,policy}.py
+templates/{PRODUCT,DESIGN,ticket,STATE,owner,launch-defaults}.md
 ```
 
 ## Philosophy
@@ -233,3 +235,9 @@ templates/{PRODUCT,DESIGN,ticket,STATE,owner}.md
 ### Full autonomous run (release candidate)
 
 Use `/comb:full-autonomous-run` with an approved SDD package and an explicit launch policy. On Codex use `$comb:full-autonomous-run`. The [mode contract](skills/full-autonomous-run/SKILL.md) specifies frontier decisions, independent UI review, budget reservations, deadlines, and partial completion. The local guard requires POSIX. Provider-side caps and remote cancellation depend on the selected host adapter.
+
+With no policy named, an interactive call runs the interview ([procedure](skills/full-autonomous-run/interview.md)): up to six pre-filled questions (scope, money, time, models, permissions, preflight) and one launch question. It writes `~/.comb/runs/<slug>/launch-policy.md` and `probes.json`; `COMB_RUNS_DIR` overrides the root.
+Headless (`claude -p`, `codex exec`) still exits partial and names the interview as the fix.
+comb:plan's approval can choose **go unattended**.
+Personal defaults: `cp $COMB/templates/launch-defaults.md ~/.comb/launch-defaults.md`, or pick "Launch and save as my defaults". They hold limits, timeouts and models only, never grants.
+Manual check: `python3 $COMB/scripts/comb_policy.py check <policy>`.
