@@ -1,6 +1,6 @@
 {
   "name": "comb",
-  "version": "0.4.2-rc.4",
+  "version": "0.4.2",
   "description": "Right-sized, spec-driven delivery with a rigor dial, agent-ready tickets, and bounded verification loops.",
   "author": {
     "name": "aazevedo",

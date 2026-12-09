@@ -1,11 +1,11 @@
 # STATE — launch-policy interview (mvp)
 
 ## Now
-- done — tickets 07–12 green; final review approved 2026-12-09 (mvp approval 2 of 2)
+- done — tickets 07–12 green; final review approved 2026-12-09 (mvp approval 2 of 2); released as stable 0.4.2
 
 ## Next
 - operator demo: interactive /comb:full-autonomous-run in a scratch repo (`COMB_RUNS_DIR` to keep ~/.comb/runs clean)
-- committed on branch feat/launch-policy-interview (not pushed); merge/push when ready, then marketplace update to use 0.4.2-rc.4
+- 0.4.2 on main + tag v0.4.2; to use it: `claude plugin marketplace update comb-marketplace && claude plugin update comb`, then restart
 
 ## Decisions
 - execution: sequential (in place, no worktrees)

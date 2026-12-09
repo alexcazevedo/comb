@@ -11,9 +11,9 @@ comb replaces heavyweight single-gear pipelines (7–10 stages, 6–7 human
 gates, identical ceremony for a throwaway prototype and a production system)
 with six skills and a hard interaction budget per mode.
 
-## 0.4.1-rc.1 · optional SDD preflight
+## Optional SDD preflight
 
-The RC adds a read-only companion for coordinating existing tickets across Claude Code and Codex. It is useful when several tickets depend on the same canonical specification. The coordinator runs it before dispatch. Original skills, agent profiles, templates and host commands are unchanged.
+comb includes a read-only companion for coordinating existing tickets across Claude Code and Codex. It is useful when several tickets depend on the same canonical specification. The coordinator runs it before dispatch. Original skills, agent profiles, templates and host commands are unchanged.
 
 From the **consumer repository** with Python 3.10+ and PyYAML 6.0.3, run the following commands (`COMB` = plugin root, e.g. `~/.claude/plugins/cache/comb-marketplace/comb/<version>`, or `${CLAUDE_PLUGIN_ROOT}` in Claude Code). The Python script also includes inline metadata for `uv run` in a suitable environment.
 
@@ -232,7 +232,7 @@ templates/{PRODUCT,DESIGN,ticket,STATE,owner,launch-defaults}.md
 5. Context is a budget — small stable files, rewrite-not-append state,
    subagent reports ≤200 words.
 
-### Full autonomous run (release candidate)
+### Full autonomous run
 
 Use `/comb:full-autonomous-run` with an approved SDD package and an explicit launch policy. On Codex use `$comb:full-autonomous-run`. The [mode contract](skills/full-autonomous-run/SKILL.md) specifies frontier decisions, independent UI review, budget reservations, deadlines, and partial completion. The local guard requires POSIX. Provider-side caps and remote cancellation depend on the selected host adapter.
 
